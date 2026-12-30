@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Sử 12 – Đề 01</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:#f2f5f9;color:#1a2433;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto}
+  .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 12px rgba(20,40,80,.08);margin-bottom:14px}
+  h1{font-size:17px;margin:0 0 4px;letter-spacing:.3px}
+  .sub{font-size:13px;color:#6b7a90}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .counter{font-size:13px;font-weight:600;color:#2b6cb0;background:#e8f1fc;padding:4px 10px;
+           border-radius:999px;white-space:nowrap}
+  .bar{height:7px;background:#e3e9f2;border-radius:999px;overflow:hidden;margin-top:12px}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .3s}
+  .passage{background:#f7f9fc;border-left:4px solid #93b4dd;padding:10px 12px;border-radius:8px;
+           font-size:13.5px;color:#33465e;max-height:220px;overflow:auto;margin-bottom:14px;white-space:pre-line}
+  .label{font-size:12px;font-weight:700;color:#8b9ab0;letter-spacing:.5px;margin-bottom:6px}
+  .qtext{font-size:15.5px;font-weight:600;margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 13px;
+       border:1.5px solid #dbe3ee;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;
+       cursor:pointer;transition:.15s;color:#1a2433}
+  .opt:hover:not(:disabled){border-color:#3b82f6;background:#f4f8ff}
+  .opt:disabled{cursor:default}
+  .opt .letter{flex:0 0 24px;height:24px;line-height:24px;text-align:center;background:#eef3fa;
+               color:#41618c;border-radius:6px;font-size:12.5px;font-weight:700}
+  .opt .text{flex:1}
+  .opt.correct{border-color:#16a34a;background:#eafbf0}
+  .opt.correct .letter{background:#16a34a;color:#fff}
+  .opt.wrong{border-color:#dc2626;background:#fdeeee}
+  .opt.wrong .letter{background:#dc2626;color:#fff}
+  .fb{font-size:14px;font-weight:600;margin-top:12px;min-height:20px}
+  .fb.ok{color:#15803d}
+  .fb.bad{color:#b91c1c}
+  .btn{display:inline-block;margin-top:14px;padding:11px 20px;border:none;border-radius:10px;
+       background:#2563eb;color:#fff;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+  .btn:hover{background:#1d4ed8}
+  .result{text-align:center;padding:26px 18px}
+  .score{font-size:48px;font-weight:800;color:#2563eb;line-height:1}
+  .score small{font-size:18px;color:#8b9ab0;font-weight:600}
+  .rline{font-size:14.5px;color:#44566e;margin-top:12px}
+  .badge{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;
+         font-size:13.5px;font-weight:700;background:#e8f1fc;color:#1d4ed8}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="topbar">
+      <div>
+        <h1>ĐỀ 01 – LỊCH SỬ 12</h1>
+        <div class="sub">Ôn tập giữa kì I · 40 câu · mỗi câu 0,25 điểm</div>
+      </div>
+      <div class="counter" id="counter">Câu 1/40</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div class="card" id="quizArea">
+    <div class="passage hide" id="passage"></div>
+    <div class="label" id="qlabel"></div>
+    <div class="qtext" id="question"></div>
+    <div class="opts" id="options"></div>
+    <div class="fb" id="feedback"></div>
+    <button class="btn hide" id="nextBtn">Câu tiếp →</button>
+  </div>
+
+  <div class="card result hide" id="resultCard">
+    <div class="score" id="scoreBig">0<small>/10</small></div>
+    <div class="rline" id="rline"></div>
+    <div class="badge" id="badge"></div>
+    <div style="margin-top:18px">
+      <button class="btn" id="restartBtn">Làm lại (đảo đáp án)</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================== DỮ LIỆU ĐỀ ================== */
+
+const P_QUANLENH = "“Hỡi quân dân toàn quốc! 12 giờ trưa ngày 13 tháng 8 năm 1945, phát xít Nhật đã đầu hàng Đồng minh, quân đội Nhật đã tan rã tại khắp các mặt trận, kẻ thù chúng ta đã ngã gục... Giờ tổng khởi nghĩa đã đến! Cơ hội có một cho quân dân Việt Nam vùng dậy giành lấy quyền độc lập của nước nhà!... Chúng ta phải hành động cho mau, với một tinh thần vô cùng quả cảm, vô cùng thận trọng!... Tiến lên! Tiến lên! Dưới lá cờ đỏ sao vàng của Tổ quốc, hãy dũng cảm tiến lên!”\n(Trích Quân lệnh số 1 của Ủy ban Khởi nghĩa toàn quốc, ban bố đêm 13-8-1945)";
+
+const P_LHQ = "“Liên hợp quốc là tổ chức đa phương toàn cầu lớn nhất hành tinh, hoạt động dựa trên các nguyên tắc cơ bản của luật pháp quốc tế được ghi nhận trong Hiến chương năm 1945. Trong suốt hơn bảy thập niên qua, Liên hợp quốc đã góp phần quan trọng ngăn ngừa không để xảy ra một cuộc chiến tranh thế giới mới, hỗ trợ giải quyết nhiều cuộc khủng hoảng quốc tế và thúc đẩy bình đẳng giữa các quốc gia. Tuy nhiên, hiệu quả hoạt động của Liên hợp quốc không mang tính tự thân hay siêu quốc gia, mà phụ thuộc chặt chẽ vào cam kết, trách nhiệm và sự đồng thuận của các quốc gia thành viên, đặc biệt là các nước lớn. Đối với các quốc gia vừa và nhỏ, việc kiên trì bảo vệ các nguyên tắc của Hiến chương Liên hợp quốc là vũ khí pháp lý quốc tế hữu hiệu để bảo vệ độc lập, chủ quyền và toàn vẹn lãnh thổ trong một thế giới nhiều biến động.”\n(Trích Tài liệu Nghiên cứu Ngoại giao Đa phương và Thực tiễn Quan hệ Quốc tế)";
+
+const P_VN77 = "“Ngày 20-9-1977, Việt Nam chính thức gia nhập Liên hợp quốc, mở ra một chương mới trong quan hệ đối ngoại đa phương của đất nước. Trong những năm đầu sau chiến tranh, sự giúp đỡ quý báu về tài chính, thuốc men, lương thực của các cơ quan chuyên môn Liên hợp quốc đã hỗ trợ nhân dân Việt Nam vượt qua khó khăn, tái thiết đất nước. Bước vào thời kỳ Đổi mới và hội nhập quốc tế sâu rộng, Việt Nam từ một nước tiếp nhận viện trợ đã chủ động vươn lên trở thành đối tác tích cực, đóng góp trách nhiệm vào công việc chung của Liên hợp quốc: đảm nhiệm xuất sắc vai trò Ủy viên không thường trực Hội đồng Bảo an (nhiệm kỳ 2008 - 2009 và 2020 - 2021), thành viên Hội đồng Nhân quyền, và cử các lực lượng quân y, công binh tham gia các Phái bộ gìn giữ hòa bình Liên hợp quốc tại Nam Xu-đăng và Cộng hòa Trung Phi...”\n(Trích Văn kiện Đối ngoại đa phương Việt Nam và tư liệu Bộ Ngoại giao)";
+
+const P_DIEU2 = "“1. Liên hợp quốc được xây dựng trên nguyên tắc bình đẳng chủ quyền của tất cả các quốc gia thành viên.\n2. Tất cả các quốc gia thành viên Liên hợp quốc đều phải làm tròn những nghĩa vụ mà họ phải đảm nhận theo Hiến chương này để được đảm bảo hưởng toàn bộ các quyền và ưu đãi do tư cách thành viên mà có;\n3. Tất cả các thành viên của Liên hợp quốc giải quyết các tranh chấp quốc tế của họ bằng biện pháp hòa bình, sao cho không tổn hại đến hòa bình, an ninh quốc tế và công lý;\n4. Tất cả các quốc gia thành viên Liên hợp quốc từ bỏ đe dọa bằng vũ lực hoặc sử dụng vũ lực trong quan hệ quốc tế nhằm chống lại sự bất khả xâm phạm về lãnh thổ hay nền độc lập chính trị của bất kỳ quốc gia nào...\n(Trích Điều 2, Hiến chương Liên hợp quốc, công bố và có hiệu lực ngày 24-10-1945)";
+
+const P_IYANTA = "“Mục đích bất di bất dịch của chúng tôi là tiêu diệt chủ nghĩa quân phiệt và chủ nghĩa phát xít Đức, đảm bảo rằng nước Đức sẽ không bao giờ có thể phá hoại hòa bình thế giới một lần nữa... Chúng tôi kiên quyết giải giáp và giải tán tất cả các lực lượng vũ trang Đức; xóa bỏ vĩnh viễn Bộ Tổng tham mưu quân đội Đức... Các lực lượng của ba cường quốc sẽ chiếm đóng các khu vực riêng biệt ở nước Đức. Một kế hoạch phối hợp quản lý và kiểm soát đã được trù định thông qua một cơ quan trung ương gồm các Tư lệnh tối cao của ba cường quốc, đặt trụ sở tại Béc-lin...”\n(Trích Thông cáo báo chí của Hội nghị I-an-ta, ngày 11-2-1945)";
+
+const P_NATO = "“Các bên đồng ý rằng một cuộc tấn công vũ trang chống lại một hoặc nhiều thành viên trong số họ ở châu Âu hoặc Bắc Mỹ sẽ được coi là một cuộc tấn công chống lại tất cả các thành viên; và do đó, họ đồng ý rằng, nếu xảy ra một cuộc tấn công vũ trang như vậy, mỗi bên... sẽ hỗ trợ Bên hoặc các Bên bị tấn công bằng cách thực hiện ngay lập tức, riêng rẽ và phối hợp với các Bên khác, hành động mà họ cho là cần thiết, bao gồm cả việc sử dụng lực lượng vũ trang, nhằm khôi phục và duy trì an ninh của khu vực Bắc Đại Tây Dương...”\n(Trích Điều 5, Hiệp ước Bắc Đại Tây Dương, ký kết tại Oa-sinh-tơn ngày 4-4-1949)";
+
+const TF = ["Đúng", "Sai"];
+
+const DATA = [
+  { label:"Câu 1", text:"Một trong những đóng góp nổi bật của Việt Nam với tư cách là Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc (nhiệm kỳ 2008 - 2009 và 2020 - 2021) là",
+    opts:["Đứng ra thành lập một liên minh quân sự mới tại khu vực châu Á - Thái Bình Dương.",
+          "Phủ quyết các nghị quyết trừng phạt kinh tế của Đại hội đồng Liên hợp quốc.",
+          "Đề xuất các sáng kiến thúc đẩy tuân thủ Hiến chương Liên hợp quốc.",
+          "Giải quyết dứt điểm mọi bất đồng biên giới lãnh thổ giữa các nước lớn trên thế giới."], ans:2 },
+  { label:"Câu 2", text:"Cơ quan nào dưới đây của Liên hợp quốc có tính đại diện phổ quát rộng rãi nhất, bao gồm tất cả các quốc gia thành viên và họp thường kỳ mỗi năm một lần?",
+    opts:["Đại hội đồng.","Hội đồng Bảo an.","Hội đồng Quản thác.","Ban Thư ký."], ans:0 },
+  { label:"Câu 3", text:"Sự tham gia và hỗ trợ của các tổ chức chuyên môn Liên hợp quốc (như UNDP, UNICEF, UNESCO, WHO, FAO) tại Việt Nam từ sau năm 1977 đã mang lại tác động chủ yếu nào?",
+    opts:["Giúp Việt Nam hoàn thành hiện đại hóa cơ sở hạ tầng giao thông ngay trong thập niên 1980.",
+          "Thay thế hoàn toàn vốn đầu tư trực tiếp nước ngoài từ các nước phương Tây.",
+          "Hỗ trợ nguồn lực tài chính, kỹ thuật giúp phục hồi kinh tế sau chiến tranh và thúc đẩy phát triển xã hội.",
+          "Trực tiếp ban hành các văn bản pháp luật điều hành nền kinh tế thị trường định hướng XHCN."], ans:2 },
+  { label:"Câu 4", text:"Cơ quan nào sau đây của Liên hợp quốc giữ vai trò trọng yếu trong việc duy trì hòa bình và an ninh quốc tế?",
+    opts:["Hội đồng Bảo an.","Tòa án Công lý Quốc tế.","Đại hội đồng.","Hội đồng Kinh tế và Xã hội."], ans:0 },
+  { label:"Câu 5", text:"Nội dung nào sau đây phản ánh đúng một trong những nguyên tắc hoạt động cốt lõi của tổ chức Liên hợp quốc được quy định trong Hiến chương năm 1945?",
+    opts:["Giải quyết tất cả các tranh chấp quốc tế bằng biện pháp hòa bình.","Can thiệp trực tiếp vào công việc nội bộ của các quốc gia xảy ra bất ổn.","Quyết định mọi vấn đề quốc tế căn cứ theo đa số tuyệt đối của các thành viên.","Thành lập liên minh quân sự tập thể đối trọng với các nước bại trận."], ans:0 },
+  { label:"Câu 6", text:"Nghệ thuật kết hợp lực lượng chính trị với lực lượng vũ trang trong Cách mạng tháng Tám năm 1945 ở Việt Nam thể hiện ở điểm nào sau đây?",
+    opts:["Chỉ sử dụng đấu tranh chính trị hòa bình đơn thuần, tuyệt đối không sử dụng bạo lực vũ trang.","Lực lượng vũ trang thay thế hoàn toàn vai trò của lực lượng chính trị trong việc đập tan chính quyền địch.","Lực lượng chính trị quần chúng đóng vai trò quyết định thắng lợi, lực lượng vũ trang làm nòng cốt xung kích và hỗ trợ.","Lực lượng vũ trang đóng vai trò quyết định thắng lợi ở mọi địa bàn từ nông thôn đến thành thị."], ans:2 },
+  { label:"Câu 7", text:"Nguyên tắc nhất trí giữa 5 nước Ủy viên thường trực Hội đồng Bảo an Liên hợp quốc (Liên Xô/Nga, Mỹ, Anh, Pháp, Trung Quốc) mang ý nghĩa lịch sử nào sau đây?",
+    opts:["Xóa bỏ hoàn toàn quyền phủ quyết của các quốc gia thành viên thuộc Đại hội đồng.","Bảo đảm cho Liên hợp quốc không bị chi phối bởi bất kì một nước lớn nào.","Thống nhất lực lượng quân sự của các nước lớn thành đội quân chung của thế giới.","Trao quyền tối cao cho các nước lớn can thiệp quân sự vào các nước đang phát triển."], ans:1 },
+  { label:"Câu 8", text:"Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta” (ngày 12-3-1945) của Ban Thường vụ Trung ương Đảng đã xác định kẻ thù chính, cụ thể trước mắt của nhân dân Đông Dương là",
+    opts:["Thực dân Pháp và bọn tay sai phản động.","Quân đội Trung Hoa Dân quốc và đế quốc Anh.","Phát xít Nhật.","Liên minh đế quốc Pháp - Nhật."], ans:2 },
+  { label:"Câu 9", text:"Đêm ngày 9 tháng 3 năm 1945 ghi dấu sự kiện chính trị - quân sự quan trọng nào sau đây diễn ra ở Đông Dương?",
+    opts:["Đại hội Quốc dân Tân Trào khai mạc.","Quân đội Đồng minh đổ bộ vào giải giáp quân Nhật.","Khởi nghĩa Ba Tơ bùng nổ thắng lợi.","Phát xít Nhật nổ súng đảo chính lật đổ thực dân Pháp."], ans:3 },
+  { label:"Câu 10", text:"Đội Việt Nam Tuyên truyền Giải phóng quân được thành lập vào ngày 22 tháng 12 năm 1944 theo chỉ thị của ai?",
+    opts:["Đồng chí Trường Chinh.","Đồng chí Võ Nguyên Giáp.","Đồng chí Phạm Văn Đồng.","Chủ tịch Hồ Chí Minh."], ans:3 },
+  { label:"Câu 11", text:"Nước Cộng hòa Xã hội Chủ nghĩa Việt Nam chính thức trở thành thành viên thứ 149 của tổ chức Liên hợp quốc vào thời điểm lịch sử nào sau đây?",
+    opts:["Tháng 9 năm 1977.","Tháng 7 năm 1976.","Tháng 7 năm 1995.","Tháng 1 năm 2007."], ans:0 },
+  { label:"Câu 12", text:"Văn kiện lịch sử nào sau đây đặt nền tảng pháp lý quốc tế cho sự thành lập và quy định tôn chỉ, nguyên tắc hoạt động của tổ chức Liên hợp quốc (1945)?",
+    opts:["Hiến chương ASEAN.","Tuyên bố Băng Cốc.","Hiến chương Liên hợp quốc.","Tuyên ngôn Quốc tế Nhân quyền."], ans:2 },
+  { label:"Câu 13", text:"Hoạt động nào sau đây thể hiện vai trò tích cực của tổ chức Liên hợp quốc đối với phong trào giải phóng dân tộc trên thế giới trong nửa sau thế kỷ XX?",
+    opts:["Cung cấp vũ khí tối tân cho các phong trào cách mạng giải phóng dân tộc.","Ban hành lệnh tổng cấm vận kinh tế đối với tất cả các nước tư bản chủ nghĩa.","Trực tiếp phát động cuộc đấu tranh vũ trang lật đổ chính quyền thực dân ở châu Phi.","Thông qua bản Tuyên ngôn về việc trao trả độc lập cho các nước và các dân tộc thuộc địa (1960)."], ans:3 },
+  { label:"Câu 14", text:"Tháng 5 năm 1941, Hội nghị lần thứ 8 Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương do đồng chí Nguyễn Ái Quốc chủ trì được tổ chức tại địa danh nào sau đây?",
+    opts:["Pác Bó (Cao Bằng).","Đình Bảng (Bắc Ninh).","Tân Trào (Tuyên Quang).","Bà Điểm (Hóc Môn, Gia Định)."], ans:0 },
+  { label:"Câu 15", text:"Bài học kinh nghiệm lịch sử quý báu về nghệ thuật chớp thời cơ trong Cách mạng tháng Tám năm 1945 được Đảng và Nhà nước ta vận dụng sáng tạo trong công cuộc hội nhập quốc tế hiện nay là gì?",
+    opts:["Chủ động chuẩn bị thực lực chu đáo, dự báo đúng thời điểm, nhanh nhạy nắm bắt xu thế thời đại để biến thách thức thành thời cơ phát triển đất nước.","Chờ đợi sự hỗ trợ toàn diện từ bên ngoài rồi mới tiến hành đổi mới và hội nhập kinh tế.","Áp dụng chính sách bảo hộ và khép kín nền kinh tế để tránh các biến động từ thị trường toàn cầu.","Tập trung xây dựng lực lượng quân sự hiện đại là mục tiêu ưu tiên tuyệt đối và duy nhất."], ans:0 },
+  { label:"Câu 16", text:"Hội nghị lần thứ 8 Ban Chấp hành Trung ương Đảng Cộng sản Đông Dương (tháng 5-1941) có ý nghĩa lịch sử trọng đại nào sau đây đối với cách mạng Việt Nam?",
+    opts:["Hoàn chỉnh chủ trương chuyển hướng chỉ đạo chiến lược đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.","Đánh dấu sự kết thúc thắng lợi trọn vẹn của cuộc vận động giải phóng dân tộc 1939 - 1945.","Bắt đầu đặt ra vấn đề khởi nghĩa vũ trang giành chính quyền về tay nhân dân.","Chấm dứt hoàn toàn sự khủng hoảng về đường lối cứu nước của dân tộc Việt Nam."], ans:0 },
+  { label:"Câu 17", text:"Bốn tỉnh đầu tiên trong cả nước giành được chính quyền ở tỉnh lỵ sớm nhất trong Tổng khởi nghĩa tháng Tám năm 1945 (ngày 18-8-1945) là",
+    opts:["Quảng Ngãi, Bình Định, Phú Yên, Khánh Hòa.","Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam.","Thái Nguyên, Tuyên Quang, Cao Bằng, Lạng Sơn.","Hà Nội, Huế, Sài Gòn, Hải Phòng."], ans:1 },
+  { label:"Câu 18", text:"Khu giải phóng Việt Bắc được thành lập vào tháng 6 năm 1945 giữ vai trò lịch sử quan trọng nào đối với tiến trình Cách mạng tháng Tám?",
+    opts:["Nơi trực tiếp bao vây và tiêu diệt toàn bộ tập đoàn quân chủ lực của phát xít Nhật.","Trở thành căn cứ địa chính của cách mạng cả nước, hình ảnh thu nhỏ của nước Việt Nam mới.","Địa bàn duy nhất diễn ra các cuộc khởi nghĩa từng phần trong Cao trào kháng Nhật cứu nước.","Trung tâm tiếp nhận viện trợ quân sự quốc tế duy nhất của cách mạng Việt Nam."], ans:1 },
+  { label:"Câu 19", passage:P_QUANLENH, text:"Theo đoạn tư liệu, điều kiện khách quan thuận lợi nhất thúc đẩy Ủy ban Khởi nghĩa toàn quốc quyết định phát lệnh Tổng khởi nghĩa là gì?",
+    opts:["Quân đội Đồng minh đã tiến vào giải giáp toàn bộ vũ khí của quân Nhật ở Đông Dương.","Phát xít Nhật đầu hàng Đồng minh, quân đội Nhật tan rã và mất hết tinh thần chiến đấu.","Thực dân Pháp tuyên bố từ bỏ vĩnh viễn mưu đồ xâm lược trở lại Việt Nam.","Chính phủ bù nhìn Trần Trọng Kim tự nguyện giải tán và trao lại quyền lực cho nhân dân."], ans:1 },
+  { label:"Câu 20", passage:P_QUANLENH, text:"Yêu cầu “hành động cho mau, với một tinh thần vô cùng quả cảm, vô cùng thận trọng” trong đoạn tư liệu phản ánh nét đặc sắc nào trong nghệ thuật chớp thời cơ của Đảng?",
+    opts:["Khởi nghĩa trong thế giằng co kéo dài để chờ quân Đồng minh vào hỗ trợ.","Chỉ tập trung phát động khởi nghĩa sau khi quân Đồng minh đã vào chiếm đóng các thành phố lớn.","Chớp thời cơ trong khoảng thời gian vàng từ khi Nhật đầu hàng đến trước khi quân Đồng minh đổ bộ vào Đông Dương.","Tiến hành đàm phán hòa hoãn với quân phiệt Nhật để tiếp nhận chính quyền hòa bình."], ans:2 },
+  { label:"Câu 21", passage:P_QUANLENH, text:"Văn kiện lịch sử nào được ban bố vào đêm ngày 13 tháng 8 năm 1945 được trích dẫn trong đoạn tư liệu trên?",
+    opts:["Quân lệnh số 1 của Ủy ban Khởi nghĩa toàn quốc.","Tuyên ngôn Độc lập của nước Việt Nam Dân chủ Cộng hòa.","Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta”.","Thư kêu gọi Tổng khởi nghĩa của Chủ tịch Hồ Chí Minh."], ans:0 },
+  { label:"Câu 22", passage:P_LHQ, text:"Trong công cuộc đấu tranh bảo vệ chủ quyền biển, đảo của Tổ quốc hiện nay, Việt Nam đã vận dụng sáng tạo nguyên tắc nào của Hiến chương Liên hợp quốc?",
+    opts:["Kiên trì giải quyết mọi bất đồng, tranh chấp bằng biện pháp hòa bình trên cơ sở luật pháp quốc tế.","Tăng cường chạy đua vũ trang để áp đặt biện pháp răn đe quân sự đối với các bên tranh chấp.","Đơn phương sử dụng sức mạnh quân sự để phân định lại ranh giới vùng đặc quyền kinh tế.","Tham gia vào các liên minh quân sự mang tính phòng thủ tập thể để tìm kiếm sự bảo hộ an ninh."], ans:0 },
+  { label:"Câu 23", passage:P_LHQ, text:"Điểm tương đồng mang tính nguyên tắc cốt lõi giữa Hiến chương Liên hợp quốc (1945) và Hiệp ước Thân thiện và Hợp tác ở Đông Nam Á (Hiệp ước Ba-li, 1976) là gì?",
+    opts:["Đều trao quyền phủ quyết thường trực cho tất cả các quốc gia tham gia sáng lập.","Đều chủ trương xóa bỏ biên giới hành chính quốc gia để nhanh chóng nhất thể hóa.","Đều chủ trương thành lập lực lượng quân đội chung để cưỡng chế thi hành phán quyết.","Đều tôn trọng độc lập, chủ quyền, toàn vẹn lãnh thổ và giải quyết tranh chấp bằng biện pháp hòa bình."], ans:3 },
+  { label:"Câu 24", passage:P_LHQ, text:"Từ đoạn tư liệu và thực tiễn lịch sử, nguyên nhân cơ bản khiến Liên hợp quốc đôi khi gặp giới hạn và chưa thể giải quyết triệt để tất cả các cuộc xung đột vũ trang cục bộ trên thế giới là gì?",
+    opts:["Liên hợp quốc là tổ chức liên chính phủ, hoạt động phụ thuộc vào ý chí chính trị và sự thỏa hiệp lợi ích của các nước thành viên, đặc biệt là các cường quốc.","Liên hợp quốc đã bị tê liệt hoàn toàn và giải thể sau khi Chiến tranh lạnh kết thúc.","Hiến chương Liên hợp quốc không đề ra bất kỳ nguyên tắc giải quyết tranh chấp nào.","Các quốc gia vừa và nhỏ từ chối tham gia vào các cơ chế hòa giải đa phương của tổ chức."], ans:0 },
+  { label:"Câu 1 – ý a", passage:P_VN77, text:"Việc cử lực lượng tham gia các Phái bộ gìn giữ hòa bình tại châu Phi chứng tỏ Việt Nam đã từ bỏ đường lối đối ngoại độc lập tự chủ để tham gia liên minh quân sự đa phương.", opts:TF, ans:1 },
+  { label:"Câu 1 – ý b", passage:P_VN77, text:"Trong giai đoạn đầu sau năm 1977, các chương trình hỗ trợ của Liên hợp quốc đã góp phần quan trọng giúp Việt Nam giải quyết các khó khăn kinh tế - xã hội sau chiến tranh.", opts:TF, ans:0 },
+  { label:"Câu 1 – ý c", passage:P_VN77, text:"Việt Nam chính thức trở thành thành viên của Liên hợp quốc vào tháng 9-1977, sau khi đất nước hoàn thành thống nhất non sông về mặt nhà nước.", opts:TF, ans:0 },
+  { label:"Câu 1 – ý d", passage:P_VN77, text:"Đoạn tư liệu phản ánh bước chuyển về chất của ngoại giao Việt Nam tại Liên hợp quốc: từ quốc gia tiếp nhận hỗ trợ trở thành thành viên chủ động, có trách nhiệm và đóng góp thực chất.", opts:TF, ans:0 },
+  { label:"Câu 2 – ý a", passage:P_DIEU2, text:"Đoạn tư liệu đề cập đến hệ thống các nguyên tắc hoạt động cốt lõi của tổ chức Liên hợp quốc được quy định trong Hiến chương năm 1945.", opts:TF, ans:0 },
+  { label:"Câu 2 – ý b", passage:P_DIEU2, text:"Nguyên tắc giải quyết hòa bình các tranh chấp quốc tế và từ bỏ sử dụng vũ lực là lá chắn pháp lý tiến bộ bảo vệ độc lập, chủ quyền của các nước vừa và nhỏ.", opts:TF, ans:0 },
+  { label:"Câu 2 – ý c", passage:P_DIEU2, text:"Theo Hiến chương Liên hợp quốc, nguyên tắc bình đẳng chủ quyền chỉ áp dụng đối với 5 cường quốc Ủy viên thường trực Hội đồng Bảo an.", opts:TF, ans:1 },
+  { label:"Câu 2 – ý d", passage:P_DIEU2, text:"Việc tuân thủ các nguyên tắc trên đã giúp Liên hợp quốc ngăn chặn được triệt để tất cả các cuộc xung đột vũ trang và tranh chấp lãnh thổ trên thế giới kể từ năm 1945 đến nay.", opts:TF, ans:1 },
+  { label:"Câu 3 – ý a", passage:P_IYANTA, text:"Hội nghị I-an-ta quyết định giao toàn bộ quyền kiểm soát và chiếm đóng lãnh thổ nước Đức duy nhất cho quân đội Liên Xô.", opts:TF, ans:1 },
+  { label:"Câu 3 – ý b", passage:P_IYANTA, text:"Đoạn tư liệu phản ánh sự thống nhất giữa ba cường quốc Liên Xô, Mỹ, Anh về mục tiêu tiêu diệt tận gốc chủ nghĩa phát xít Đức.", opts:TF, ans:0 },
+  { label:"Câu 3 – ý c", passage:P_IYANTA, text:"Sự phân chia khu vực chiếm đóng giữa các nước Đồng minh là nguyên nhân trực tiếp dẫn tới việc nước Đức bị chia cắt thành hai quốc gia với hai chế độ chính trị đối lập vào năm 1949.", opts:TF, ans:0 },
+  { label:"Câu 3 – ý d", passage:P_IYANTA, text:"Những thỏa thuận phân chia khu vực đóng quân và phạm vi ảnh hưởng tại Hội nghị I-an-ta đã trở thành khuôn khổ của trật tự thế giới hai cực sau chiến tranh.", opts:TF, ans:0 },
+  { label:"Câu 4 – ý a", passage:P_NATO, text:"Sự ra đời của khối quân sự NATO (1949) và Tổ chức Hiệp ước Vác-sa-va (1955) đã hoàn thành việc xác lập cục diện hai cực, hai phe đối đầu quân sự trực tiếp trong Chiến tranh lạnh.", opts:TF, ans:0 },
+  { label:"Câu 4 – ý b", passage:P_NATO, text:"Đoạn tư liệu trích từ văn kiện thành lập Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO) - liên minh quân sự lớn nhất của các nước phương Tây do Mỹ cầm đầu.", opts:TF, ans:0 },
+  { label:"Câu 4 – ý c", passage:P_NATO, text:"Mục tiêu trọng tâm ban đầu của khối NATO khi thành lập là tập trung thúc đẩy hợp tác văn hóa - giáo dục và phi quân sự hóa khu vực châu Âu.", opts:TF, ans:1 },
+  { label:"Câu 4 – ý d", passage:P_NATO, text:"Theo Điều 5 của Hiệp ước, nguyên tắc phòng thủ tập thể quy định cuộc tấn công vào một nước thành viên bị coi là hành động tấn công vào toàn bộ khối.", opts:TF, ans:0 }
+];
+
+const ITEMS = DATA.map(d => ({ label:d.label, passage:d.passage || null, text:d.text, opts:d.opts.slice(), answer:d.opts[d.ans] }));
+const $ = id => document.getElementById(id);
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+let idx=0, correctCount=0, answered=false, timer=null;
+function render(){
+  answered=false; clearTimeout(timer); const it=ITEMS[idx];
+  $('counter').textContent=`Câu ${idx+1}/${ITEMS.length}`; $('barFill').style.width=(idx/ITEMS.length*100)+'%';
+  const p=$('passage'); if(it.passage){p.textContent=it.passage;p.classList.remove('hide');}else p.classList.add('hide');
+  $('qlabel').textContent=it.label.toUpperCase(); $('question').textContent=it.text; $('feedback').textContent=''; $('feedback').className='fb'; $('nextBtn').classList.add('hide');
+  const order=shuffle(it.opts), showLetter=it.opts.length>2, letters=['A','B','C','D'], box=$('options'); box.innerHTML='';
+  order.forEach((optText,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='opt'; if(showLetter){const sp=document.createElement('span');sp.className='letter';sp.textContent=letters[i];btn.appendChild(sp);} const tx=document.createElement('span');tx.className='text';tx.textContent=optText;btn.appendChild(tx);btn.addEventListener('click',()=>choose(btn,optText,it));box.appendChild(btn);});
+}
+function choose(btn,optText,it){
+  if(answered)return; answered=true; const isCorrect=optText===it.answer, all=Array.from(document.querySelectorAll('.opt'));
+  all.forEach(b=>{b.disabled=true;if(b.querySelector('.text').textContent===it.answer)b.classList.add('correct');}); const fb=$('feedback');
+  if(isCorrect){btn.classList.add('correct');correctCount++;fb.textContent='✓ Chính xác!';fb.className='fb ok';timer=setTimeout(nextQuestion,800);}
+  else{btn.classList.add('wrong');fb.textContent='✗ Sai. Đáp án đúng: '+it.answer;fb.className='fb bad';$('nextBtn').classList.remove('hide');}
+}
+function nextQuestion(){clearTimeout(timer);idx++;if(idx>=ITEMS.length)finish();else render();}
+function finish(){
+  $('barFill').style.width='100%';$('quizArea').classList.add('hide');$('resultCard').classList.remove('hide');
+  const score=correctCount*0.25,pct=Math.round(correctCount/ITEMS.length*100);
+  $('scoreBig').innerHTML=score.toFixed(2).replace(/\.00$/,'')+'<small>/10</small>';$('rline').textContent=`Đúng ${correctCount}/${ITEMS.length} câu  (${pct}%)`;
+  let badge='Cần cố gắng thêm';if(score>=9)badge='Xuất sắc 🏆';else if(score>=8)badge='Giỏi 🎉';else if(score>=6.5)badge='Khá 👍';else if(score>=5)badge='Trung bình';$('badge').textContent=badge;
+}
+function restart(){clearTimeout(timer);idx=0;correctCount=0;answered=false;$('resultCard').classList.add('hide');$('quizArea').classList.remove('hide');render();}
+$('nextBtn').addEventListener('click',nextQuestion);$('restartBtn').addEventListener('click',restart);render();
+</script>
+</body>
+</html>
